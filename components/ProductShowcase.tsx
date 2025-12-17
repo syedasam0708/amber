@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Star, ShoppingCart } from 'lucide-react';
 import { Product } from '../types';
 
@@ -40,10 +40,17 @@ const products: Product[] = [
 ];
 
 const ProductShowcase: React.FC = () => {
+  const [activeCategory, setActiveCategory] = useState('All');
+  const categories = ['All', 'Brush', 'Roller', 'Kit'];
+
+  const filteredProducts = activeCategory === 'All' 
+    ? products 
+    : products.filter(product => product.category === activeCategory);
+
   return (
     <section id="products" className="py-24 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-16">
+        <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="text-amber-600 font-medium tracking-wide uppercase mb-2">Our Craft</h2>
             <h3 className="text-4xl font-serif font-bold text-stone-900 mb-4">Professional Tools for Everyone</h3>
             <p className="text-stone-600">
@@ -51,9 +58,26 @@ const ProductShowcase: React.FC = () => {
             </p>
         </div>
 
+        {/* Filter Buttons */}
+        <div className="flex justify-center gap-3 mb-12 flex-wrap">
+          {categories.map((category) => (
+            <button
+              key={category}
+              onClick={() => setActiveCategory(category)}
+              className={`px-6 py-2 rounded-full text-sm font-medium transition-all duration-300 transform hover:scale-105 ${
+                activeCategory === category
+                  ? 'bg-amber-600 text-white shadow-md ring-2 ring-amber-600 ring-offset-2'
+                  : 'bg-stone-100 text-stone-600 hover:bg-stone-200 hover:text-stone-900'
+              }`}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {products.map((product) => (
-            <div key={product.id} className="group bg-stone-50 rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300 border border-stone-100">
+          {filteredProducts.map((product) => (
+            <div key={product.id} className="group bg-stone-50 rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300 border border-stone-100 animate-in fade-in zoom-in-95 duration-500">
               <div className="relative aspect-square overflow-hidden bg-white">
                 {product.badge && (
                     <span className="absolute top-3 left-3 bg-amber-600 text-white text-xs font-bold px-3 py-1 rounded-full z-10">
@@ -88,6 +112,12 @@ const ProductShowcase: React.FC = () => {
             </div>
           ))}
         </div>
+        
+        {filteredProducts.length === 0 && (
+          <div className="text-center py-12 text-stone-500">
+            No products found in this category.
+          </div>
+        )}
         
         <div className="mt-16 text-center">
             <button className="border-2 border-stone-900 text-stone-900 px-10 py-3 rounded-full font-medium hover:bg-stone-900 hover:text-white transition-colors">
